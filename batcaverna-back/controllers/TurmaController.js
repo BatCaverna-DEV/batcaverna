@@ -1,9 +1,20 @@
-import Turma from '../models/Turma.js'
+import Turma, { TURNOS } from '../models/Turma.js'
 import Diario from '../models/Diario.js'
 import Professor from '../models/Professor.js'
 import Calendario from '../models/Calendario.js'
 import Curso from '../models/Curso.js'
 import banco from '../config/banco.js'
+
+// Turno enviado pelo formulário: um dos TURNOS, ou vazio (null).
+// undefined quando o campo não veio; lança erro quando o valor é inválido.
+function lerTurno(valor) {
+    if (valor === undefined) return undefined
+    if (valor === null || valor === '') return null
+    if (!TURNOS.includes(valor)) {
+        throw new Error(`Turno inválido. Use: ${TURNOS.join(', ')}.`)
+    }
+    return valor
+}
 
 class TurmaController {
 
@@ -50,6 +61,11 @@ class TurmaController {
     cadastrar = async (req, res) => {
 
         const turma = req.body
+        try {
+            turma.turno = lerTurno(turma.turno) ?? null
+        } catch (err) {
+            return res.status(400).json({ message: err.message })
+        }
         turma.status = 1
         Turma.create(turma).then((turma)=>{
             res.status(201).json(turma)
@@ -62,6 +78,7 @@ class TurmaController {
     atualizar = async (req, res) => {
         const { codigo, descricao, curso_id, calendario_id } = req.body
         try {
+            const turno = lerTurno(req.body.turno)
             const turma = await Turma.findByPk(req.params.id)
             if (!turma) {
                 return res.status(404).json({ message: 'Turma não encontrada.' })
@@ -71,6 +88,7 @@ class TurmaController {
                 descricao:     descricao     ?? turma.descricao,
                 curso_id:      curso_id      ?? turma.curso_id,
                 calendario_id: calendario_id ?? turma.calendario_id,
+                turno:         turno === undefined ? turma.turno : turno,
             })
             return res.status(200).json(turma)
         } catch (err) {

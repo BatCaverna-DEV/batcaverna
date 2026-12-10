@@ -24,6 +24,7 @@
       id:            turma.id,
       codigo:        turma.codigo,
       descricao:     turma.descricao,
+      turno:         turma.turno ?? '',
       curso_id:      turma.curso.id,
       calendario_id: turma.calendario.id,
     }
@@ -48,6 +49,7 @@
     const payload = {
       codigo:        editando.value.codigo,
       descricao:     editando.value.descricao,
+      turno:         editando.value.turno,
       curso_id:      editando.value.curso_id,
       calendario_id: editando.value.calendario_id,
     }
@@ -59,6 +61,7 @@
           ...turmas.value[idx],
           codigo:     payload.codigo,
           descricao:  payload.descricao,
+          turno:      payload.turno,
           curso:      cursos.value.find(c => c.id === payload.curso_id) ?? turmas.value[idx].curso,
           calendario: calendarios.value.find(c => c.id === payload.calendario_id) ?? turmas.value[idx].calendario,
         }
@@ -68,6 +71,13 @@
       const msg = await r.json()
       erroEdicao.value = msg.message
     }
+  }
+
+  const NOMES_TURNO = {
+    matutino:   'Matutino',
+    vespertino: 'Vespertino',
+    noturno:    'Noturno',
+    integral:   'Integral',
   }
 
   function confirmarExclusao(turma) {
@@ -127,6 +137,7 @@
             <tr>
               <th style="width:12%">Código</th>
               <th style="width:18%">Descrição</th>
+              <th style="width:10%">Turno</th>
               <th>Curso</th>
               <th style="width:22%">Calendário</th>
               <th style="width:5%"></th>
@@ -136,6 +147,10 @@
             <tr v-for="turma in turmas" :key="turma.id">
               <td><span class="badge bg-secondary">{{ turma.codigo }}</span></td>
               <td class="fw-semibold">{{ turma.descricao }}</td>
+              <td>
+                <span v-if="turma.turno">{{ NOMES_TURNO[turma.turno] }}</span>
+                <span v-else class="badge text-bg-warning">sem turno</span>
+              </td>
               <td>{{ turma.curso.descricao }}</td>
               <td class="text-muted">
                 {{ turma.calendario.descricao }} —
@@ -155,7 +170,7 @@
               </td>
             </tr>
             <tr v-if="turmas.length === 0">
-              <td colspan="5" class="text-center text-muted py-4">Nenhuma turma cadastrada.</td>
+              <td colspan="6" class="text-center text-muted py-4">Nenhuma turma cadastrada.</td>
             </tr>
           </tbody>
         </table>
@@ -247,7 +262,18 @@
                   <input v-model="editando.descricao" type="text" required class="form-control">
                 </div>
 
-                <div class="col-sm-6">
+                <div class="col-sm-4">
+                  <label class="form-label">Turno</label>
+                  <select v-model="editando.turno" required class="form-select">
+                    <option value="" disabled>Selecione o turno...</option>
+                    <option value="matutino">Matutino</option>
+                    <option value="vespertino">Vespertino</option>
+                    <option value="noturno">Noturno</option>
+                    <option value="integral">Integral (matutino e vespertino)</option>
+                  </select>
+                </div>
+
+                <div class="col-sm-4">
                   <label class="form-label">Curso</label>
                   <select v-model="editando.curso_id" required class="form-select">
                     <option v-for="c in cursos" :key="c.id" :value="c.id">
@@ -256,7 +282,7 @@
                   </select>
                 </div>
 
-                <div class="col-sm-6">
+                <div class="col-sm-4">
                   <label class="form-label">Calendário</label>
                   <select v-model="editando.calendario_id" required class="form-select">
                     <option v-for="c in calendarios" :key="c.id" :value="c.id">

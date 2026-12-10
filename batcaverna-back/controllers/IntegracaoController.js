@@ -27,10 +27,22 @@ const CAMPOS_CALENDARIO = ['id', 'descricao', 'ano', 'semestre', 'inicio', 'fim'
 
 class IntegracaoController {
 
-    /** GET /integracao/v1/calendarios — todos, do mais recente para o mais antigo. */
+    /**
+     * GET /integracao/v1/calendarios — todos, do mais recente para o mais antigo.
+     * ?status=1 traz só os ativos (o GradeIF importa o período ativo).
+     */
     calendarios = async (req, res) => {
         try {
+            const where = {}
+            if (req.query.status !== undefined) {
+                const status = Number(req.query.status)
+                if (!Number.isInteger(status)) {
+                    return res.status(400).json({ message: 'status deve ser um número inteiro.' })
+                }
+                where.status = status
+            }
             const calendarios = await Calendario.findAll({
+                where,
                 attributes: CAMPOS_CALENDARIO,
                 order: [['inicio', 'DESC'], ['descricao', 'DESC']],
                 raw: true,
@@ -58,7 +70,7 @@ class IntegracaoController {
 
             const turmas = await Turma.findAll({
                 where: { calendario_id: calendario.id },
-                attributes: ['id', 'codigo', 'descricao', 'status', 'curso_id', 'updatedAt'],
+                attributes: ['id', 'codigo', 'descricao', 'turno', 'status', 'curso_id', 'updatedAt'],
                 order: [['codigo', 'ASC'], ['descricao', 'ASC']],
                 raw: true,
             })
@@ -112,6 +124,7 @@ class IntegracaoController {
                     id:           t.id,
                     codigo:       t.codigo,
                     descricao:    t.descricao,
+                    turno:        t.turno,
                     status:       t.status,
                     cursoId:      t.curso_id,
                     atualizadoEm: t.updatedAt,
