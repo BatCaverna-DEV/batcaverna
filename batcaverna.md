@@ -191,6 +191,7 @@ professor_id FK → Professor   (coordenador)
 id            UUID PK
 codigo        STRING(50)
 descricao     STRING(100)
+turno         STRING(20)    matutino | vespertino | noturno | integral (manhã e tarde); null nas turmas antigas
 status        INTEGER
 curso_id      FK → Curso
 calendario_id FK → Calendario

@@ -8,7 +8,7 @@
   const router  = useRouter()
   const usuario = ref(getUser())
 
-  let turma      = ref({ descricao: '', codigo: '', calendario_id: '', curso_id: '' })
+  let turma      = ref({ descricao: '', codigo: '', turno: '', calendario_id: '', curso_id: '' })
   let erro       = ref('')
   let calendarios = ref([])
   let curso      = ref({})
@@ -74,7 +74,17 @@
             <label for="codigo" class="form-label">Código</label>
             <input v-model="turma.codigo" type="text" id="codigo" required class="form-control" placeholder="Ex: 2025.1-TI">
           </div>
-          <div class="col-sm-6">
+          <div class="col-sm-4">
+            <label for="turno" class="form-label">Turno</label>
+            <select v-model="turma.turno" id="turno" required class="form-select">
+              <option value="" disabled>Selecione o turno...</option>
+              <option value="matutino">Matutino</option>
+              <option value="vespertino">Vespertino</option>
+              <option value="noturno">Noturno</option>
+              <option value="integral">Integral (matutino e vespertino)</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
             <label for="calendario_id" class="form-label">Calendário</label>
             <select v-model="turma.calendario_id" id="calendario_id" required class="form-select">
               <option value="" disabled>Selecione o calendário...</option>
@@ -84,7 +94,7 @@
               </option>
             </select>
           </div>
-          <div class="col-sm-6">
+          <div class="col-sm-4">
             <label class="form-label">Curso</label>
             <input :value="curso.descricao" type="text" class="form-control" readonly>
           </div>

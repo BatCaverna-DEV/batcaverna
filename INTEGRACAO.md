@@ -44,7 +44,9 @@ Tipo do professor (`professor.tipo`): `1` docente, `2` administrador.
 
 ### `GET /integracao/v1/calendarios`
 
-Todos os calendários, do mais recente para o mais antigo.
+Todos os calendários, do mais recente para o mais antigo. Com `?status=1`, só os
+ativos (o GradeIF usa assim para importar o período ativo); `status` que não é
+número inteiro: `400`.
 
 ```json
 [
@@ -75,7 +77,7 @@ com o professor que o assumiu (ou `null`). Calendário inexistente: `404`.
     { "id": "a1d0…", "descricao": "Técnico em Desenvolvimento de Sistemas", "categoria": 1, "status": 1, "atualizadoEm": "…" }
   ],
   "turmas": [
-    { "id": "7c2e…", "codigo": "20261.1.TDS.CNT.1191.1V", "descricao": "1º TDS", "status": 1, "cursoId": "a1d0…", "atualizadoEm": "…" }
+    { "id": "7c2e…", "codigo": "20261.1.TDS.CNT.1191.1V", "descricao": "1º TDS", "turno": "vespertino", "status": 1, "cursoId": "a1d0…", "atualizadoEm": "…" }
   ],
   "diarios": [
     {
@@ -103,6 +105,9 @@ com o professor que o assumiu (ou `null`). Calendário inexistente: `404`.
 ```
 
 Ordem: turmas por código; diários por turma e descrição.
+
+`turno` da turma: `matutino`, `vespertino`, `noturno`, `integral` (matutino e
+vespertino) ou `null` nas turmas cadastradas antes do campo existir.
 
 ### `GET /integracao/v1/professores`
 
