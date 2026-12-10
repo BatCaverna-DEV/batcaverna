@@ -20,6 +20,9 @@ class TurmaController {
 
     index = async (req, res) => {
         const id = req.params.id // id do coordenador
+        // Supremo (categoria 1) enxerga as turmas de todos os cursos;
+        // o coordenador, só as dos cursos que coordena.
+        const supremo = req.userCategoria === 1
         const turmas = await Turma.findAll({
             where: { status: 1 },
             include: [
@@ -28,7 +31,7 @@ class TurmaController {
                     model: Curso,
                     as: 'curso',
                     include: { model: Professor, as: 'professor' },
-                    where: { professor_id: id },
+                    ...(supremo ? {} : { where: { professor_id: id } }),
                 },
             ],
         })
